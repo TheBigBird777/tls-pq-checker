@@ -95,6 +95,11 @@ def parse_cert_signature_algorithm(x509_text):
 
 def failure_reason(output):
     """Pick the most informative error line out of a failed probe."""
+    # Local refusal first: a pre-3.5 openssl rejects ML-KEM group names
+    # before it ever connects, which says nothing about the server.
+    if re.search(r"cannot be set|SSL_CONF_cmd\(-groups", output):
+        return ("local openssl does not know a requested group "
+                "(no connection was made)")
     for pat in (r"alert [^\n]*", r"connect:errno=[^\n]*",
                 r"[^\n]*handshake failure[^\n]*",
                 r"[^\n]*wrong version number[^\n]*",
@@ -134,7 +139,7 @@ def verdict(probe1_group, pq_group, any_ok, pq_attempted):
                     "X25519MLKEM768 was not accepted")
         return ("CLASSICAL ONLY",
                 "handshake works with classical groups only; PQ groups "
-                "could not be offered by this client (see note below)")
+                "could not be offered by this client (see NOTE above)")
     return ("UNREACHABLE/UNKNOWN", "no handshake completed")
 
 
@@ -221,12 +226,17 @@ def main(argv):
 
     results = {}
 
-    probe1_out = probe(host, port, groups=PROBE1_GROUPS, tls13=True)
+    # A pre-3.5 client cannot even name X25519MLKEM768 (openssl refuses to
+    # start), so it offers what it can; the verdict still says PQ was
+    # never offered.
+    probe1_groups = PROBE1_GROUPS if pq_capable else "X25519"
+    probe1_out = probe(host, port, groups=probe1_groups, tls13=True)
     out = probe1_out
     ok = handshake_succeeded(out)
     results["probe1"] = (ok, parse_negotiated_group(out))
-    print(f"\n[probe 1: offer {PROBE1_GROUPS}, TLS 1.3] "
-          f"handshake: {'ok' if ok else 'FAILED'}")
+    print(f"\n[probe 1: offer {probe1_groups}, TLS 1.3"
+          + ("" if pq_capable else "; PQ omitted, client openssl too old")
+          + f"] handshake: {'ok' if ok else 'FAILED'}")
     if ok:
         print(f"  TLS version: {parse_tls_version(out) or 'unknown'}")
         print(f"  group: {results['probe1'][1] or 'unknown (not reported by this openssl)'}")

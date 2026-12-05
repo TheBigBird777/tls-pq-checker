@@ -14,9 +14,15 @@ traffic now and decrypt it later once a capable quantum computer exists
 *hybrid* key exchange — ML-KEM (standardized as FIPS 203) run alongside a
 classical group, so the session is safe if either half holds.
 
-On 2 December 2026 the NSA, CISA and the US Office of the National Cyber
-Director issued a joint statement urging organizations to accelerate
-migration to post-quantum cryptography. This tool answers the simplest
+On 2 December 2026 the NSA advised National Security Systems owners,
+operators and vendors to "immediately accelerate the transition" to
+post-quantum cryptography
+([NSA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)),
+and a same-day joint statement from the Office of the National Cyber
+Director, NSA and CISA urged industry and government to "expeditiously
+upgrade" digital infrastructure
+([joint statement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)).
+This tool answers the simplest
 first question of that migration: *does this server already negotiate
 PQ key exchange, or is it classical only?*
 

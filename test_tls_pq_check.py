@@ -122,6 +122,14 @@ assert handshake_succeeded(CLASSICAL_OUTPUT) is True
 # s_client printed 'Verify return code: 0 (ok)' but no cipher: failure.
 assert handshake_succeeded(FAILURE_OUTPUT) is False
 assert "wrong version number" in failure_reason(FAILURE_OUTPUT)
+# Captured from OpenSSL 3.0.13 offered -groups X25519MLKEM768:X25519: the
+# client refuses locally, so the reason must not read as a server failure.
+OLD_CLIENT_OUTPUT = """\
+Call to SSL_CONF_cmd(-groups, X25519MLKEM768:X25519) failed
+40D7D58E4C7F0000:error:0A080106:SSL routines:gid_cb:passed invalid argument:../ssl/t1_lib.c:750:group 'X25519MLKEM768' cannot be set
+"""
+assert handshake_succeeded(OLD_CLIENT_OUTPUT) is False
+assert "local openssl" in failure_reason(OLD_CLIENT_OUTPUT)
 
 assert is_pq_group("X25519MLKEM768") is True
 assert is_pq_group("SecP256r1MLKEM768") is True
